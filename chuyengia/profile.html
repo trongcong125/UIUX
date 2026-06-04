@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân - Chuyên gia UI/UX</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared-theme.css">
+</head>
+<body>
+  <div class="page">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Docah logo">
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-link" href="dashboard.html"><span class="icon">🏠</span><span>Trang chủ</span></a>
+        <a class="nav-link" href="cases.html"><span class="icon">📋</span><span>Phản hồi</span></a>
+        <a class="nav-link" href="responses.html"><span class="icon">💬</span><span>Đề xuất</span></a>
+        <a class="nav-link" href="reports.html"><span class="icon">📊</span><span>UX Analytics</span></a>
+        <a class="nav-link active" href="profile.html"><span class="icon">👤</span><span>Hồ sơ cá nhân</span></a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h2>Hồ sơ cá nhân</h2>
+          <p>Xem thông tin chuyên gia UI/UX, chỉnh sửa hồ sơ và theo dõi lịch làm việc.</p>
+        </div>
+        <div class="account-menu">
+          <button class="account-button" id="accountToggle" type="button">
+            <div class="dot">A</div>
+            <div>
+              <div style="font-weight:700;">Nguyễn Văn A</div>
+              <div style="font-size:0.9rem; color: var(--muted);">Chuyên gia UI/UX</div>
+            </div>
+          </button>
+          <div class="dropdown" id="accountDropdown">
+            <div class="dropdown-illustration">
+              <img src="logo.png" alt="Illustration" />
+              <div><strong>Tài khoản </strong><span>Quản lý hồ sơ và phiên đăng nhập</span></div>
+            </div>
+            <button class="dropdown-item" type="button" id="logoutButton">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card profile-card">
+        <div class="profile-header">
+          <div class="profile-avatar">A</div>
+          <div>
+            <h3>Nguyễn Văn A</h3>
+            <p>Chuyên gia UI/UX — Thiết kế trải nghiệm và đánh giá usability</p>
+          </div>
+          <button class="btn profile-edit-button" id="editProfileButton" type="button">Chỉnh sửa</button>
+        </div>
+
+        <form class="profile-form" id="profileForm">
+          <div class="form-grid">
+            <label>
+              Họ và tên
+              <input class="profile-field" type="text" value="Nguyễn Văn A" disabled>
+            </label>
+            <label>
+              Email
+              <input class="profile-field" type="email" value="expert@hospital.vn" disabled>
+            </label>
+            <label>
+              Số điện thoại
+              <input class="profile-field" type="tel" value="0900 123 456" disabled>
+            </label>
+            <label>
+              Chuyên môn
+              <select class="profile-field" disabled>
+                <option selected>Thiết kế trải nghiệm (UX)</option>
+                <option>Nghiên cứu người dùng</option>
+                <option>Thiết kế giao diện (UI)</option>
+                <option>Phân tích hành vi</option>
+              </select>
+            </label>
+            <label>
+              Đơn vị công tác
+              <input class="profile-field" type="text" value="Đội Sản phẩm (Team UX)" disabled>
+            </label>
+            <label>
+              Mã chuyên gia
+              <input class="profile-field" type="text" value="EXP-001" disabled>
+            </label>
+          </div>
+
+          <label>
+            Giới thiệu chuyên môn
+            <textarea class="profile-field" disabled>Chuyên gia UI/UX, phụ trách phân tích phản hồi, cải thiện luồng hội thoại chatbot và đề xuất thay đổi giao diện để tăng hài lòng người dùng.</textarea>
+          </label>
+
+          <div class="form-actions hidden" id="profileActions">
+            <button class="btn" id="cancelProfileButton" type="button">Hủy</button>
+            <button class="primary compact-primary" type="submit">Lưu thay đổi</button>
+          </div>
+          <p id="profileSaved" class="success hidden">Đã lưu hồ sơ cá nhân.</p>
+        </form>
+      </section>
+
+      <section class="card schedule-card">
+        <div class="section-header">
+          <div>
+            <h2>Lịch làm việc</h2>
+            <p>Thời gian tiếp nhận phản hồi và lịch làm việc trong tuần của chuyên gia UI/UX.</p>
+          </div>
+        </div>
+        <div class="schedule-list">
+          <div class="schedule-row">
+            <div><strong>Thứ 2</strong><span>08:00 - 11:30</span></div>
+            <span class="badge green">Đang nhận phản hồi</span>
+          </div>
+          <div class="schedule-row">
+            <div><strong>Thứ 3</strong><span>13:30 - 17:00</span></div>
+            <span class="badge green">Đang nhận phản hồi</span>
+          </div>
+          <div class="schedule-row">
+            <div><strong>Thứ 4</strong><span>08:00 - 11:30</span></div>
+            <span class="badge yellow">Trực UX</span>
+          </div>
+          <div class="schedule-row">
+            <div><strong>Thứ 5</strong><span>13:30 - 17:00</span></div>
+            <span class="badge green">Đang nhận phản hồi</span>
+          </div>
+          <div class="schedule-row">
+            <div><strong>Thứ 6</strong><span>08:00 - 11:30</span></div>
+            <span class="badge blue">Họp UX</span>
+          </div>
+          <div class="schedule-row">
+            <div><strong>Thứ 7</strong><span>09:00 - 11:00</span></div>
+            <span class="badge yellow">Theo lịch hẹn</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card password-change-card" style="margin-top: 24px;">
+        <h3>Thay đổi mật khẩu</h3>
+        <p style="color: var(--muted); margin-bottom: 18px;">Cập nhật mật khẩu mới để bảo mật tài khoản hệ thống chuyên gia.</p>
+        <form id="passwordForm">
+          <div class="form-grid">
+            <label>
+              Mật khẩu hiện tại
+              <div class="password-field">
+                <input id="oldPassword" type="password" placeholder="Nhập mật khẩu hiện tại..." required>
+                <button class="password-toggle" type="button" onclick="togglePassInput('oldPassword')">
+                  <svg id="eyeIconOld" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </label>
+            <label>
+              Mật khẩu mới
+              <div class="password-field">
+                <input id="newPassword" type="password" placeholder="Nhập mật khẩu mới..." required>
+                <button class="password-toggle" type="button" onclick="togglePassInput('newPassword')">
+                  <svg id="eyeIconNew" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </label>
+          </div>
+          <div class="form-actions" style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button class="primary compact-primary" type="submit" style="width: auto;">Cập nhật mật khẩu</button>
+          </div>
+          <p id="passwordSaved" class="success hidden" style="color: var(--success); margin-top: 10px; font-weight: 600;">Đã cập nhật mật khẩu thành công.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="../shared-toast.js"></script>
+</body>
+</html>

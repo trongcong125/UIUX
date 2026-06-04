@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot & Quy trình</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --surface: rgba(15, 23, 42, 0.96);
+      --surface-soft: rgba(30, 41, 59, 0.92);
+      --panel: #111827;
+      --panel-alt: #1f2937;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-strong: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, rgba(59, 130, 246, 0.14), transparent 25%),
+                  linear-gradient(180deg, #020617 0%, #111827 100%);
+      color: var(--text);
+      padding: 24px 24px 24px 0;
+    }
+
+    .page {
+      width: calc(100% - 24px);
+      margin: 0;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 32px;
+      padding: 28px 22px;
+      min-height: calc(100vh - 48px);
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 16px 34px rgba(37, 99, 235, 0.2);
+    }
+
+    .sidebar h1,
+    .sidebar p {
+      margin: 0;
+    }
+
+    .sidebar h1 {
+      font-size: 1.1rem;
+      line-height: 1.2;
+      color: white;
+    }
+
+    .sidebar p {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: white;
+    }
+
+    .nav-link .icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(59,130,246,0.14);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      color: #e0f2fe;
+    }
+
+    .nav-link span {
+      color: var(--text);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .topbar-title h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .topbar-title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .account-menu {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .account-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .account-button:hover {
+      background: rgba(59,130,246,0.16);
+      transform: translateY(-1px);
+    }
+
+    .account-button .dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+    }
+
+    .brand-logo {
+      width: 120px;
+      height: 56px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.08);
+      border: 3px solid rgba(255,255,255,0.72);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 48px rgba(37, 99, 235, 0.18);
+      overflow: hidden;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 12px);
+      width: 260px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.25);
+      z-index: 20;
+    }
+
+    .dropdown.show {
+      display: block;
+    }
+
+    .dropdown-illustration {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .dropdown-illustration img {
+      width: 48px;
+      height: 48px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: rgba(255,255,255,0.08);
+      padding: 8px;
+    }
+
+    .dropdown-illustration div {
+      display: grid;
+      gap: 4px;
+    }
+
+    .dropdown-illustration span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .dropdown-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(59,130,246,0.12);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid rgba(59,130,246,0.18);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(59,130,246,0.2);
+      transform: translateY(-1px);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header .subtitle {
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.14);
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .screen-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148,163,184,0.14);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: grid;
+      gap: 8px;
+    }
+
+    .step-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(59,130,246,0.3);
+      background: rgba(59,130,246,0.08);
+    }
+
+    .step-card.active {
+      border-color: rgba(59,130,246,0.4);
+      background: rgba(59,130,246,0.12);
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.16);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0;
+      color: white;
+    }
+
+    .step-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .screen-panel {
+      display: none;
+      gap: 24px;
+    }
+
+    .screen-panel.active {
+      display: grid;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid rgba(148,163,184,0.14);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.14);
+    }
+
+    .panel-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: white;
+    }
+
+    .panel-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .question-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 14px;
+    }
+
+    .question-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148,163,184,0.12);
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .question-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .question-item-title {
+      margin: 0;
+      font-weight: 700;
+      color: white;
+    }
+
+    .question-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-required { background: rgba(59,130,246,0.14); color: #60a5fa; }
+    .pill-optional { background: rgba(245,158,11,0.14); color: #f59e0b; }
+    .pill-system { background: rgba(168, 85, 247,0.14); color: #c084fc; }
+
+    .question-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .question-actions button {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .question-actions button:hover {
+      background: rgba(59,130,246,0.16);
+      transform: translateY(-1px);
+    }
+
+    .question-actions button[data-action="delete"] {
+      background: rgba(239,68,68,0.16);
+      color: #fecaca;
+    }
+
+    .question-item[draggable="true"] {
+      cursor: grab;
+    }
+
+    .question-item.dragging {
+      opacity: 0.45;
+      border-color: rgba(59,130,246,0.3);
+    }
+
+    .button {
+      border: none;
+      border-radius: 18px;
+      padding: 12px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      color: white;
+    }
+
+    .button-secondary {
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,0.16);
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .popup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    .popup-backdrop.visible {
+      display: flex;
+    }
+
+    .popup {
+      background: #0f172a;
+      border: 1px solid rgba(148,163,184,0.18);
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(15,23,42,0.45);
+    }
+
+    .popup h4 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .popup p {
+      margin: 0 0 22px;
+      color: #cbd5e1;
+      line-height: 1.75;
+    }
+
+    .popup-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .popup-actions .button {
+      min-width: 120px;
+    }
+
+    .form-fields {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .form-fields label {
+      display: grid;
+      gap: 8px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .form-fields input,
+    .form-fields textarea,
+    .form-fields select {
+      width: 100%;
+      border: 1px solid rgba(148,163,184,0.18);
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      outline: none;
+      font: inherit;
+    }
+
+    .form-fields textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .package-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .package-actions button {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .package-actions button:hover {
+      background: rgba(59,130,246,0.16);
+      transform: translateY(-1px);
+    }
+
+    .package-actions button[data-action="delete"] {
+      background: rgba(239,68,68,0.16);
+      color: #fecaca;
+    }
+
+    .package-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .package-meta span {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .package-description {
+      margin: 16px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .pulse {
+      animation: pulse-highlight 0.3s ease;
+    }
+
+    @keyframes pulse-highlight {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(148,163,184,0.15);
+      background: rgba(255,255,255,0.04);
+      align-items: center;
+    }
+
+    .rule-row strong {
+      color: white;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .rule-outcome {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .outcome-low { background: rgba(34,197,94,0.18); color: var(--success); }
+    .outcome-medium { background: rgba(245,158,11,0.18); color: var(--warning); }
+    .outcome-high { background: rgba(239,68,68,0.18); color: var(--danger); }
+
+    .package-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .package-card {
+      border-radius: 24px;
+      padding: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(148,163,184,0.14);
+    }
+
+    .package-card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .package-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-free { background: rgba(34,197,94,0.16); color: var(--success); }
+    .badge-paid { background: rgba(59,130,246,0.16); color: var(--accent); }
+
+    .feature-list {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .feature-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .feature-list li::before {
+      content: '•';
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .hint-card {
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.18);
+      border-radius: 20px;
+      padding: 18px 22px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hint-card span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-weight: 700;
+    }
+
+    .natural-paywall {
+      margin-top: 16px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(148,163,184,0.14);
+    }
+
+    .natural-paywall strong {
+      color: white;
+    }
+
+    .dropdown {
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.98);
+      transform-origin: top right;
+      width: min(280px, calc(100vw - 32px));
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(17,24,39,0.96));
+      border: 1px solid rgba(148,163,184,0.22);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.04);
+      backdrop-filter: blur(18px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 60;
+    }
+
+    .dropdown.show {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .dropdown-illustration {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(148,163,184,0.12);
+    }
+
+    .dropdown-item {
+      min-height: 44px;
+      border-radius: 14px;
+      background: rgba(59,130,246,0.1);
+      border-color: rgba(96,165,250,0.2);
+    }
+
+    .dropdown-item:hover {
+      background: rgba(59,130,246,0.18);
+      border-color: rgba(96,165,250,0.34);
+    }
+
+    .form-fields select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 44px;
+      background-image: linear-gradient(45deg, transparent 50%, #cbd5e1 50%), linear-gradient(135deg, #cbd5e1 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 14px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      background-color: rgba(15,23,42,0.95);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+
+    .form-fields select option {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .popup-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .popup-select-button {
+      width: 100%;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(148,163,184,0.2);
+      background: rgba(15,23,42,0.95);
+      color: #e2e8f0;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .popup-select-button::after {
+      content: '▾';
+      color: #cbd5e1;
+      font-size: 0.82rem;
+    }
+
+    .popup-select-button:hover,
+    .popup-select.open .popup-select-button {
+      border-color: rgba(96,165,250,0.55);
+      background: rgba(30,41,59,0.95);
+      box-shadow: 0 14px 30px rgba(37,99,235,0.16);
+    }
+
+    .popup-select-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(17,24,39,0.96));
+      border: 1px solid rgba(148,163,184,0.22);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.04);
+      backdrop-filter: blur(18px);
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.98);
+      transform-origin: top left;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 80;
+    }
+
+    .popup-select.open .popup-select-menu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .popup-select-option {
+      min-height: 42px;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .popup-select-option:hover,
+    .popup-select-option.active {
+      background: rgba(59,130,246,0.18);
+      color: white;
+    }
+
+    .body-manager-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .screen-tabs .step-card {
+      border-color: rgba(25, 127, 182, 0.14);
+      background: linear-gradient(180deg, #ffffff 0%, #f4fbfc 100%);
+      color: #173b49;
+      box-shadow: 0 12px 28px rgba(36, 106, 125, 0.06);
+    }
+
+    .screen-tabs .step-card.active,
+    .screen-tabs .step-card:hover {
+      border-color: rgba(39, 185, 197, 0.38);
+      background: linear-gradient(180deg, #e9fbfd 0%, #ffffff 100%);
+      box-shadow: 0 16px 34px rgba(36, 106, 125, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .screen-tabs .step-title {
+      color: #173b49;
+    }
+
+    .screen-tabs .step-description {
+      color: #607f88;
+    }
+
+    .screen-tabs .step-label {
+      border: 1px solid rgba(25, 127, 182, 0.18);
+      background: #dff5f7;
+      color: #145f88;
+    }
+
+    .screen-tabs .step-card.active .step-label {
+      border-color: rgba(35, 169, 136, 0.34);
+      background: #dcf8ef;
+      color: #126b58;
+    }
+
+    .body-manager-head h3,
+    .body-manager-head p,
+    .manager-body-intro h4,
+    .manager-body-intro p {
+      margin: 0;
+    }
+
+    .body-manager-head p,
+    .manager-body-intro p {
+      margin-top: 8px;
+      color: #607f88;
+      line-height: 1.6;
+    }
+
+    .body-manager-head h3,
+    .manager-body-intro h4 {
+      color: #173b49;
+    }
+
+    .manager-body-intro {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+      padding: 18px 20px;
+      border: 1px solid rgba(39, 185, 197, 0.24);
+      border-radius: 18px;
+      background: #f2fcfd;
+    }
+
+    .patient-controls {
+      min-width: min(360px, 100%);
+      display: grid;
+      gap: 12px;
+    }
+
+    .gender-control,
+    .age-control {
+      display: grid;
+      gap: 8px;
+      color: #315e6d;
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+
+    .gender-toggle {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid rgba(25, 127, 182, 0.16);
+      border-radius: 15px;
+      background: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);
+    }
+
+    .gender-option {
+      min-height: 38px;
+      border: 0;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #315e6d;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .gender-option.active {
+      background: linear-gradient(135deg, #19a7b8, #16b8a8);
+      color: #ffffff;
+      box-shadow: 0 10px 18px rgba(25, 127, 182, 0.16);
+    }
+
+    .age-control span {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .age-control output {
+      color: #176a91;
+    }
+
+    .age-control input {
+      accent-color: #27b9c5;
+      cursor: pointer;
+    }
+
+    .body-map-head,
+    .selection-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .body-map-head h4,
+    .body-map-head p,
+    .selection-head h4,
+    .selection-head p {
+      margin: 0;
+    }
+
+    .body-map-head h4,
+    .selection-head h4 {
+      color: #173b49;
+    }
+
+    .body-map-head p,
+    .selection-head p {
+      margin-top: 7px;
+      color: #607f88;
+      line-height: 1.5;
+    }
+
+    .flow-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(25, 127, 182, 0.2);
+      background: #dff5f7;
+      color: #145f88;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .flow-badge {
+      min-height: 34px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    #screen-1 .panel-card,
+    #screen-2 .panel-card {
+      border-color: rgba(25, 127, 182, 0.16);
+      background: linear-gradient(180deg, #ffffff 0%, #f7fcfd 100%);
+      box-shadow: 0 18px 44px rgba(36, 106, 125, 0.08);
+    }
+
+    #screen-1 .status-pill {
+      border-color: rgba(35, 169, 136, 0.28);
+      background: #dcf8ef;
+      color: #126b58;
+    }
+
+    .manager-body-workspace {
+      display: block;
+    }
+
+    .manager-body-card,
+    .body-config-card {
+      border: 1px solid rgba(25, 127, 182, 0.16);
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(36, 106, 125, 0.055);
+    }
+
+    .manager-body-card {
+      padding: 16px;
+    }
+
+    .body-region-guide {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 13px;
+      border: 1px solid rgba(39, 185, 197, 0.24);
+      border-radius: 16px;
+      background: #f2fcfd;
+    }
+
+    .body-region-guide > strong {
+      color: #315e6d;
+      font-size: 0.9rem;
+    }
+
+    .body-region-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .body-region-chip {
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid rgba(25, 127, 182, 0.18);
+      border-radius: 999px;
+      background: #ffffff;
+      color: #41636d;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .body-region-chip:hover,
+    .body-region-chip:focus,
+    .body-region-chip.active {
+      border-color: rgba(35, 169, 136, 0.48);
+      background: #dcf8ef;
+      color: #126b58;
+      transform: translateY(-1px);
+    }
+
+    .body-hover-card {
+      min-height: 92px;
+      display: grid;
+      align-content: start;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border: 1px solid rgba(39, 185, 197, 0.24);
+      border-radius: 16px;
+      background: #f2fcfd;
+    }
+
+    .body-hover-card strong {
+      color: #176a91;
+    }
+
+    .body-hover-card p {
+      margin: 6px 0 0;
+      color: #607f88;
+      line-height: 1.45;
+    }
+
+    .body-view-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .body-view {
+      min-height: 590px;
+      display: grid;
+      align-content: start;
+      place-items: center;
+      padding: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(39, 185, 197, 0.22);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f2fcfd 0%, #f8fdff 100%);
+    }
+
+    .body-view-label {
+      align-self: start;
+      justify-self: stretch;
+      padding: 0;
+      color: #176a91;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .body-view-label small {
+      display: inline-flex;
+      margin-left: 6px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.12);
+      color: #0f766e;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+
+    .manager-body-figure {
+      width: min(280px, 100%);
+      height: 535px;
+      margin-top: 8px;
+      overflow: visible;
+      filter: drop-shadow(0 12px 20px rgba(36, 106, 125, 0.16));
+    }
+
+    .body-detail {
+      fill: none;
+      stroke: rgba(15, 118, 110, 0.52);
+      stroke-linecap: round;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .manager-body-zone {
+      fill: rgba(125, 211, 252, 0.48);
+      stroke: rgba(14, 116, 144, 0.64);
+      stroke-width: 2;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.2s ease, fill 0.2s ease, filter 0.2s ease, stroke 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .manager-body-zone:hover,
+    .manager-body-zone:focus,
+    .manager-body-zone.is-active {
+      fill: rgba(34, 211, 238, 0.78);
+      stroke: #0891b2;
+      filter: drop-shadow(0 7px 7px rgba(8, 145, 178, 0.28));
+      transform: scale(1.055);
+    }
+
+    .manager-body-zone.configured {
+      fill: rgba(20, 184, 166, 0.82);
+      stroke: #0f766e;
+    }
+
+    .manager-body-zone.face-zone {
+      fill: rgba(253, 186, 116, 0.6);
+    }
+
+    .manager-body-zone.feature-zone {
+      fill: rgba(251, 113, 133, 0.56);
+    }
+
+    .manager-body-zone.torso-zone {
+      fill: rgba(253, 164, 175, 0.56);
+    }
+
+    .manager-body-zone.abdomen-zone,
+    .manager-body-zone.back-zone {
+      fill: rgba(196, 181, 253, 0.56);
+    }
+
+    .manager-body-zone.limb-zone {
+      fill: rgba(254, 240, 138, 0.62);
+    }
+
+    .manager-body-zone.joint-zone {
+      fill: rgba(253, 186, 116, 0.66);
+    }
+
+    .manager-body-zone.heart-zone {
+      fill: rgba(251, 113, 133, 0.72);
+      stroke: rgba(190, 24, 93, 0.74);
+    }
+
+    .manager-body-zone.heart-zone:hover,
+    .manager-body-zone.heart-zone:focus,
+    .manager-body-zone.heart-zone.is-active {
+      fill: rgba(244, 63, 94, 0.94);
+      stroke: #be123c;
+      filter: drop-shadow(0 7px 7px rgba(225, 29, 72, 0.24));
+    }
+
+    .body-config-grid,
+    .manager-symptom-editor {
+      display: grid;
+      gap: 12px;
+    }
+
+    .body-config-card {
+      padding: 14px;
+    }
+
+    .body-config-card p {
+      margin: 8px 0 0;
+      color: #557681;
+      line-height: 1.5;
+    }
+
+    .body-config-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .body-config-card {
+      display: grid;
+      gap: 10px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fcfd 100%);
+    }
+
+    .body-config-card strong {
+      color: #173b49;
+    }
+
+    #screen-1 .button-secondary,
+    #screen-2 .button-secondary,
+    .body-part-popup .button-secondary {
+      border: 1px solid rgba(25, 127, 182, 0.18);
+      background: #eef8f9;
+      color: #315e6d;
+      box-shadow: 0 7px 16px rgba(36, 106, 125, 0.08);
+    }
+
+    #screen-1 .button-secondary:hover,
+    #screen-2 .button-secondary:hover,
+    .body-part-popup .button-secondary:hover {
+      background: #dff5f7;
+      color: #145f88;
+    }
+
+    #screen-1 .button-primary,
+    #screen-2 .button-primary,
+    .body-part-popup .button-primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, #1f6fb2, #27b9c5);
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(25, 127, 182, 0.2);
+    }
+
+    .body-config-card header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .severity-pill {
+      padding: 6px 10px;
+      border: 1px solid rgba(25, 127, 182, 0.18);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .severity-pill.low { border-color: rgba(35, 169, 136, 0.34); background: #dcf8ef; color: #126b58; }
+    .severity-pill.medium { border-color: rgba(217, 119, 6, 0.34); background: #fef3c7; color: #965208; }
+    .severity-pill.high { border-color: rgba(220, 38, 38, 0.34); background: #fee2e2; color: #b4232f; }
+
+    .body-part-popup {
+      width: min(560px, calc(100vw - 32px));
+      padding: 0;
+      overflow: hidden;
+      background: #ffffff;
+      color: #173b49;
+      border-color: rgba(25, 127, 182, 0.16);
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.26);
+    }
+
+    .body-part-popup-head {
+      padding: 24px 26px 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fcfd 100%);
+      border-bottom: 1px solid rgba(25, 127, 182, 0.1);
+    }
+
+    .popup-kicker {
+      display: inline-flex;
+      margin-bottom: 9px;
+      padding: 6px 10px;
+      border: 1px solid rgba(35, 169, 136, 0.26);
+      border-radius: 999px;
+      background: #dcf8ef;
+      color: #126b58;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .body-part-popup h4 {
+      margin: 0;
+      color: #173b49;
+      font-size: 1.28rem;
+    }
+
+    .body-part-popup-copy {
+      margin: 8px 0 0;
+      color: #607f88;
+      line-height: 1.55;
+    }
+
+    .body-duration-control {
+      display: grid;
+      gap: 10px;
+      margin: 18px 26px 14px;
+      padding: 16px;
+      border: 1px solid rgba(39, 185, 197, 0.24);
+      border-radius: 18px;
+      background: #f2fcfd;
+    }
+
+    .body-duration-control span {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      color: #315e6d;
+    }
+
+    .body-duration-control output {
+      color: #176a91;
+      font-weight: 800;
+    }
+
+    .body-duration-control input[type="range"] {
+      accent-color: #27b9c5;
+      cursor: pointer;
+    }
+
+    .body-part-popup label {
+      color: #315e6d;
+      font-weight: 800;
+    }
+
+    .body-popup-field {
+      display: grid;
+      gap: 8px;
+      margin: 0 26px 14px;
+    }
+
+    .body-part-popup input,
+    .body-part-popup select {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      border: 1px solid rgba(25, 127, 182, 0.2);
+      border-radius: 14px;
+      background: #ffffff;
+      color: #173b49;
+      font: inherit;
+    }
+
+    .body-part-popup select {
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #197fb6 50%), linear-gradient(135deg, #197fb6 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 14px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 42px;
+    }
+
+    .symptom-add-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .symptom-add-row .button {
+      min-width: 86px;
+      border-radius: 16px;
+    }
+
+    .manager-symptom-editor {
+      margin: 4px 26px 18px;
+      padding: 12px;
+      border: 1px dashed rgba(25, 127, 182, 0.2);
+      border-radius: 18px;
+      background: #f8fdff;
+    }
+
+    .symptom-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid rgba(25, 127, 182, 0.18);
+      border-radius: 15px;
+      background: #ffffff;
+      color: #41636d;
+      font-weight: 800;
+    }
+
+    .symptom-chip button {
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid rgba(220, 38, 38, 0.2);
+      border-radius: 999px;
+      background: #fff1f2;
+      color: #b4232f;
+      font-weight: 900;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .body-part-popup .popup-actions {
+      padding: 16px 26px 24px;
+      border-top: 1px solid rgba(25, 127, 182, 0.1);
+      background: #ffffff;
+    }
+
+    @media (max-width: 1120px) {
+      .screen-tabs {
+        grid-template-columns: 1fr 1fr;
+      }
+      .package-grid {
+        grid-template-columns: 1fr;
+      }
+      .manager-body-workspace,
+      .body-config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: relative;
+        top: 0;
+        min-height: auto;
+      }
+      .screen-tabs {
+        grid-template-columns: 1fr;
+      }
+      .manager-body-intro {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .patient-controls {
+        width: 100%;
+      }
+      .body-view-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .question-item,
+      .rule-row {
+        padding: 16px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../shared-theme.css">
+  <link rel="stylesheet" href="manager-visibility.css">
+</head>
+<body>
+  <div class="page">
+    <aside class="sidebar">
+      <div class="brand">
+          <div class="brand-logo">
+            <img src="logo.png" alt="Docah logo" />
+          </div>
+        </div>
+      <nav class="nav-menu">
+        <a class="nav-link" href="dashboard.html">
+          <span class="icon">🏠</span>
+          <span>Trang chủ</span>
+        </a>
+        <a class="nav-link" href="quan-li-phong-kham.html">
+          <span class="icon">🏥</span>
+          <span>Phòng khám</span>
+        </a>
+        <a class="nav-link" href="nhan-su-bac-si.html">
+          <span class="icon">👩‍⚕️</span>
+          <span>Nhân sự &amp; bác sĩ</span>
+        </a>
+        <a class="nav-link active" href="chatbot-quy-trinh.html">
+          <span class="icon">🤖</span>
+          <span>Chatbot &amp; quy trình</span>
+        </a>
+        <a class="nav-link" href="bao-cao-phan-tich.html">
+          <span class="icon">📊</span>
+          <span>Báo cáo &amp; phân tích</span>
+        </a>
+        <a class="nav-link" href="chinh-sua-tai-khoan.html">
+          <span class="icon">👤</span>
+          <span>Chỉnh sửa tài khoản</span>
+        </a>
+        <a class="nav-link" href="cai-dat-he-thong.html">
+          <span class="icon">⚙️</span>
+          <span>Cài đặt hệ thống</span>
+        </a>
+        <a class="nav-link" href="bao-cao-de-xuat.html"><span class="icon">💡</span><span>Báo cáo &amp; đề xuất</span></a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h2>Chatbot & Quy trình</h2>
+          <p>Tạo và quản lý khung cơ thể, cấu hình triệu chứng, phân loại nguy cơ và paywall tự nhiên.</p>
+        </div>
+        <div class="account-menu">
+          <button class="account-button" id="accountToggle" type="button">
+            <div class="dot">Q</div>
+            <div>
+              <div style="font-weight:700;">Quản lý</div>
+              <div style="font-size:0.9rem; color: var(--muted);">Tài khoản</div>
+            </div>
+          </button>
+          <div class="dropdown" id="accountDropdown">
+            <div class="dropdown-illustration">
+              <img src="logo.png" alt="Illustration" />
+              <div>
+                <strong>Đăng xuất</strong>
+                <span>Thoát khỏi phiên quản lý hiện tại</span>
+              </div>
+            </div>
+            <button class="dropdown-item" type="button" id="logoutButton">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-header">
+        <div>
+          <p class="subtitle">Bốn màn hình liên kết giúp bạn quản lý vùng cơ thể, triệu chứng, logic nguy cơ và gợi ý nâng cấp.</p>
+        </div>
+        <button class="button button-primary" id="saveConfigBtn" type="button">Lưu cấu hình</button>
+      </div>
+
+      <div class="screen-tabs">
+        <button class="step-card active" data-step="1">
+          <span class="step-label">1</span>
+          <p class="step-title">Khung cơ thể</p>
+          <p class="step-description">Bấm vào từng bộ phận để cấu hình triệu chứng và thời gian mặc định.</p>
+        </button>
+        <button class="step-card" data-step="2">
+          <span class="step-label">2</span>
+          <p class="step-title">Cấu hình triệu chứng</p>
+          <p class="step-description">Xem nhanh các bộ phận đã có triệu chứng và mức ưu tiên xử lý.</p>
+        </button>
+        <button class="step-card" data-step="3">
+          <span class="step-label">3</span>
+          <p class="step-title">Logic phân loại</p>
+          <p class="step-description">Cấu hình nguy cơ Low / Medium / High dựa trên câu trả lời.</p>
+        </button>
+        <button class="step-card" data-step="4">
+          <span class="step-label">4</span>
+          <p class="step-title">Paywall tự nhiên</p>
+          <p class="step-description">Gợi ý nâng cấp sau khi người dùng đã thấy kết quả.</p>
+        </button>
+      </div>
+
+      <section class="screen-panel active" id="screen-1">
+        <div class="panel-card">
+          <div class="body-manager-head">
+            <div>
+              <h3>Khung cơ thể kiểm tra ban đầu</h3>
+              <p>Quản lý có thể bấm vào từng vùng cơ thể để thêm triệu chứng, đặt thời gian hỏi mặc định và mức ưu tiên cho chatbot.</p>
+            </div>
+            <span class="status-pill">Dùng cho màn khách</span>
+          </div>
+
+          <section class="manager-body-intro">
+            <div>
+              <h4 id="managerBodyModelTitle">Mô hình cơ thể · Người lớn · Nữ</h4>
+              <p>Di chuột để xem tên vùng. Bấm vào bộ phận cần cấu hình hoặc dùng danh sách chọn nhanh bên dưới.</p>
+            </div>
+            <div class="patient-controls">
+              <div class="gender-control">
+                <strong>Giới tính hình minh họa</strong>
+                <div class="gender-toggle" role="group" aria-label="Chọn giới tính hình minh họa">
+                  <button class="gender-option active" type="button" data-manager-gender="female">Nữ</button>
+                  <button class="gender-option" type="button" data-manager-gender="male">Nam</button>
+                </div>
+              </div>
+              <label class="age-control" for="managerAgeRange">
+                <span>
+                  <strong>Độ tuổi người bệnh</strong>
+                  <output id="managerAgeOutput">30 tuổi · Người lớn</output>
+                </span>
+                <input type="range" id="managerAgeRange" min="1" max="100" value="30">
+              </label>
+            </div>
+          </section>
+
+          <div class="manager-body-workspace">
+            <section class="manager-body-card">
+              <div class="body-map-head">
+                <div>
+                  <h4>Bản đồ triệu chứng</h4>
+                  <p>Xem cả mặt trước và mặt sau để cấu hình đúng khu vực khách sẽ chọn.</p>
+                </div>
+                <span class="flow-badge" id="managerConfiguredCount">0 vùng đã cấu hình</span>
+              </div>
+              <div class="body-view-grid">
+                <div class="body-view">
+                  <span class="body-view-label">Mặt trước <small>Người lớn</small></span>
+                  <svg class="manager-body-figure" viewBox="0 0 320 620" role="img" aria-label="Mô hình cơ thể mặt trước">
+                    <g class="body-age-layer">
+                      <g class="manager-body-zone face-zone" data-manager-part="ears"><ellipse cx="113" cy="79" rx="9" ry="17"/><ellipse cx="207" cy="79" rx="9" ry="17"/></g>
+                      <g class="manager-body-zone face-zone" data-manager-part="head"><path d="M120 42 Q160 16 200 42 L197 88 Q190 126 160 133 Q130 126 123 88 Z"/></g>
+                      <g class="manager-body-zone feature-zone" data-manager-part="eyes"><ellipse cx="143" cy="73" rx="11" ry="7"/><ellipse cx="177" cy="73" rx="11" ry="7"/></g>
+                      <g class="manager-body-zone feature-zone" data-manager-part="nose"><path d="M160 78 L151 99 Q160 106 169 99 Z"/></g>
+                      <g class="manager-body-zone feature-zone" data-manager-part="mouth"><ellipse cx="160" cy="113" rx="17" ry="8"/></g>
+                      <g class="manager-body-zone torso-zone" data-manager-part="throat"><rect x="144" y="129" width="32" height="33" rx="13"/></g>
+                      <g class="manager-body-zone torso-zone" data-manager-part="shoulders"><path d="M122 154 Q101 154 86 173 L103 196 L128 182 Z"/><path d="M198 154 Q219 154 234 173 L217 196 L192 182 Z"/></g>
+                      <g class="manager-body-zone torso-zone" data-manager-part="chest"><path d="M127 162 Q160 145 193 162 L199 246 Q160 258 121 246 Z"/></g>
+                      <g class="manager-body-zone heart-zone" data-manager-part="heart"><path d="M162 193 C151 176 128 185 134 204 C138 218 151 229 162 238 C173 229 187 218 190 204 C196 185 173 176 162 193 Z"/></g>
+                      <g class="manager-body-zone abdomen-zone" data-manager-part="abdomen"><path d="M122 248 Q160 259 198 248 L187 306 Q160 320 133 306 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="upperArms"><path d="M87 174 L105 183 L91 248 L70 243 Z"/><path d="M233 174 L215 183 L229 248 L250 243 Z"/></g>
+                      <g class="manager-body-zone joint-zone" data-manager-part="elbows"><ellipse cx="79" cy="257" rx="14" ry="16"/><ellipse cx="241" cy="257" rx="14" ry="16"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="forearms"><path d="M70 270 L88 268 L75 326 L55 321 Z"/><path d="M250 270 L232 268 L245 326 L265 321 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="hands"><path d="M53 321 Q67 316 78 329 L72 369 Q60 383 48 367 Z"/><path d="M267 321 Q253 316 242 329 L248 369 Q260 383 272 367 Z"/></g>
+                      <g class="manager-body-zone abdomen-zone" data-manager-part="hips"><path d="M130 306 Q160 320 190 306 L195 348 Q160 365 125 348 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="thighs"><path d="M126 348 L153 348 L150 439 L119 439 Z"/><path d="M167 348 L194 348 L201 439 L170 439 Z"/></g>
+                      <g class="manager-body-zone joint-zone" data-manager-part="knees"><ellipse cx="135" cy="454" rx="17" ry="19"/><ellipse cx="185" cy="454" rx="17" ry="19"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="legs"><path d="M119 472 L150 472 L147 552 L122 552 Z"/><path d="M170 472 L201 472 L198 552 L173 552 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="feet"><path d="M121 550 L148 550 L153 581 Q128 591 112 578 Z"/><path d="M172 550 L199 550 L208 578 Q192 591 167 581 Z"/></g>
+                      <g class="body-detail">
+                        <path d="M141 92 Q160 103 179 92"/>
+                        <circle cx="160" cy="274" r="3"/>
+                        <path d="M160 309 L160 344"/>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+                <div class="body-view">
+                  <span class="body-view-label">Mặt sau <small>Người lớn</small></span>
+                  <svg class="manager-body-figure" viewBox="0 0 320 620" role="img" aria-label="Mô hình cơ thể mặt sau">
+                    <g class="body-age-layer">
+                      <g class="manager-body-zone face-zone" data-manager-part="ears"><ellipse cx="113" cy="79" rx="9" ry="17"/><ellipse cx="207" cy="79" rx="9" ry="17"/></g>
+                      <g class="manager-body-zone face-zone" data-manager-part="head"><path d="M120 42 Q160 16 200 42 L197 95 Q187 131 160 134 Q133 131 123 95 Z"/></g>
+                      <g class="manager-body-zone torso-zone" data-manager-part="throat"><rect x="143" y="129" width="34" height="33" rx="13"/></g>
+                      <g class="manager-body-zone torso-zone" data-manager-part="shoulders"><path d="M122 154 Q101 154 86 173 L103 196 L128 182 Z"/><path d="M198 154 Q219 154 234 173 L217 196 L192 182 Z"/></g>
+                      <g class="manager-body-zone back-zone" data-manager-part="back"><path d="M127 162 Q160 145 193 162 L199 248 Q160 263 121 248 Z"/></g>
+                      <g class="manager-body-zone back-zone" data-manager-part="lowerBack"><path d="M122 250 Q160 263 198 250 L188 307 Q160 319 132 307 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="upperArms"><path d="M87 174 L105 183 L91 248 L70 243 Z"/><path d="M233 174 L215 183 L229 248 L250 243 Z"/></g>
+                      <g class="manager-body-zone joint-zone" data-manager-part="elbows"><ellipse cx="79" cy="257" rx="14" ry="16"/><ellipse cx="241" cy="257" rx="14" ry="16"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="forearms"><path d="M70 270 L88 268 L75 326 L55 321 Z"/><path d="M250 270 L232 268 L245 326 L265 321 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="hands"><path d="M53 321 Q67 316 78 329 L72 369 Q60 383 48 367 Z"/><path d="M267 321 Q253 316 242 329 L248 369 Q260 383 272 367 Z"/></g>
+                      <g class="manager-body-zone abdomen-zone" data-manager-part="hips"><path d="M130 306 Q160 320 190 306 L195 348 Q160 365 125 348 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="thighs"><path d="M126 348 L153 348 L150 439 L119 439 Z"/><path d="M167 348 L194 348 L201 439 L170 439 Z"/></g>
+                      <g class="manager-body-zone joint-zone" data-manager-part="knees"><ellipse cx="135" cy="454" rx="17" ry="19"/><ellipse cx="185" cy="454" rx="17" ry="19"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="legs"><path d="M119 472 L150 472 L147 552 L122 552 Z"/><path d="M170 472 L201 472 L198 552 L173 552 Z"/></g>
+                      <g class="manager-body-zone limb-zone" data-manager-part="feet"><path d="M121 550 L148 550 L153 581 Q128 591 112 578 Z"/><path d="M172 550 L199 550 L208 578 Q192 591 167 581 Z"/></g>
+                      <g class="body-detail">
+                        <path d="M160 165 L160 304"/>
+                        <path d="M135 210 Q160 228 185 210"/>
+                        <path d="M160 309 L160 344"/>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="body-region-guide">
+                <strong>Chọn nhanh khu vực</strong>
+                <div class="body-region-chips" id="managerRegionChips"></div>
+              </div>
+              <div class="body-hover-card" id="managerBodyHoverCard">
+                <strong>Hướng dẫn</strong>
+                <p>Di chuột vào một bộ phận để xem cấu hình. Vùng đã có triệu chứng sẽ sáng lên.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen-panel" id="screen-2">
+        <div class="panel-card">
+          <div class="body-manager-head">
+            <div>
+              <h3>Danh sách cấu hình triệu chứng theo bộ phận</h3>
+              <p>Những mục này sẽ được dùng làm gợi ý khi khách bấm vào từng vùng cơ thể ở màn kiểm tra ban đầu.</p>
+            </div>
+            <button class="button button-primary" type="button" id="openFirstBodyPart">Thêm nhanh triệu chứng</button>
+          </div>
+          <div class="body-config-grid" id="bodyConfigGrid"></div>
+        </div>
+      </section>
+
+      <section class="screen-panel" id="screen-3">
+        <div class="panel-card">
+          <h3>Cấu hình phân loại nguy cơ</h3>
+          <p>Định nghĩa logic AI cho từng mức nguy cơ và hành động đề xuất.</p>
+
+          <div class="rule-row">
+            <div>
+              <strong>Nguy cơ thấp</strong>
+              Triệu chứng nhẹ, chưa có dấu hiệu nguy hiểm → Theo dõi tại nhà, uống nhiều nước, nghỉ ngơi.
+            </div>
+            <span class="rule-outcome outcome-low">Theo dõi nhà</span>
+          </div>
+          <div class="rule-row">
+            <div>
+              <strong>Nguy cơ trung bình</strong>
+              Kéo dài >3 ngày hoặc có triệu chứng đi kèm → Đặt lịch gặp bác sĩ gia đình trong 24–48h.
+            </div>
+            <span class="rule-outcome outcome-medium">Đặt lịch</span>
+          </div>
+          <div class="rule-row">
+            <div>
+              <strong>Nguy cơ cao</strong>
+              Dấu hiệu cấp cứu (khó thở, đau ngực, co giật...) → Đến bệnh viện ngay lập tức.
+            </div>
+            <span class="rule-outcome outcome-high">Nhập viện ngay</span>
+          </div>
+
+          <div class="panel-card natural-paywall" style="margin-top: 20px;">
+            <strong>Quy tắc phân loại hiện tại</strong>
+            <div style="margin-top: 10px; display:grid; gap:10px; color: var(--muted);">
+              <div>Điểm nguy cơ &lt; 30 → Low</div>
+              <div>30 ≤ Điểm &lt; 70 → Medium</div>
+              <div>Điểm ≥ 70 → High</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; text-align: right;">
+            <button class="button button-secondary" type="button" id="editRiskRulesBtn">Chỉnh quy tắc</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen-panel" id="screen-4">
+        <div class="panel-card">
+          <h3>Cài đặt paywall tự nhiên</h3>
+          <p>Gợi ý nâng cấp chỉ sau khi người dùng đã xem kết quả, không chặn giữa chừng.</p>
+
+          <div class="package-grid" id="packageList">
+            <div class="package-card" data-package-id="free">
+              <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+                <div>
+                  <h4>Gói miễn phí</h4>
+                  <span class="package-badge badge-free">Miễn phí</span>
+                </div>
+                <div class="package-meta">
+                  <span>Cơ bản</span>
+                  <span>0đ</span>
+                </div>
+              </div>
+              <p class="package-description">Khảo sát triệu chứng cơ bản, phân loại nguy cơ và gợi ý hành động nhẹ nhàng.</p>
+              <div class="package-actions">
+                <button type="button" data-action="edit" data-id="free">Chỉnh sửa</button>
+                <button type="button" data-action="delete" data-id="free">Xóa</button>
+              </div>
+            </div>
+            <div class="package-card" data-package-id="premium" style="background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.16);">
+              <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+                <div>
+                  <h4>Gói trả phí</h4>
+                  <span class="package-badge badge-paid">Premium</span>
+                </div>
+                <div class="package-meta">
+                  <span>Premium</span>
+                  <span>50k/lần</span>
+                </div>
+              </div>
+              <p class="package-description">Bao gồm chat trực tiếp với bác sĩ, phân tích chi tiết và lưu hồ sơ dài hạn.</p>
+              <div class="package-actions">
+                <button type="button" data-action="edit" data-id="premium">Chỉnh sửa</button>
+                <button type="button" data-action="delete" data-id="premium">Xóa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint-card" style="margin-top: 20px;">
+            <span>i</span>
+            <div>
+              Người dùng tự nhận ra giá trị → chủ động nâng cấp, không bị chặn đột ngột.
+            </div>
+          </div>
+
+          <div class="natural-paywall">
+            <strong>Thiết kế paywall tự nhiên</strong>
+            <p style="margin: 10px 0 0; color: var(--muted);">Sau khi xem kết quả phân loại nguy cơ, hiển thị card mềm phía dưới gợi ý nâng cấp, không chặn nội dung.</p>
+          </div>
+
+          <div style="margin-top: 18px; display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+            <button class="button button-secondary" id="addPackageBtn" type="button">Thêm gói</button>
+            <button class="button button-primary" id="togglePaywallBtn" type="button">Kích hoạt paywall</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="popup-backdrop" id="bodyPartBackdrop">
+    <div class="popup form-popup body-part-popup" role="dialog" aria-modal="true" aria-labelledby="managerBodyPartTitle">
+      <div class="body-part-popup-head">
+        <span class="popup-kicker">Cập nhật triệu chứng</span>
+        <h4 id="managerBodyPartTitle">Cấu hình bộ phận</h4>
+        <p class="body-part-popup-copy">Thêm các triệu chứng gợi ý và thời gian hỏi mặc định cho vùng cơ thể này.</p>
+      </div>
+
+      <label class="body-duration-control">
+        <span>
+          <strong>Khung thời gian mặc định</strong>
+          <output id="managerDurationOutput">1 ngày</output>
+        </span>
+        <input type="range" id="managerDurationRange" min="1" max="30" value="1">
+      </label>
+
+      <label class="body-popup-field">
+        Mức ưu tiên
+        <select id="managerSeveritySelect">
+          <option value="low">Thấp</option>
+          <option value="medium">Trung bình</option>
+          <option value="high">Cao</option>
+        </select>
+      </label>
+
+      <label class="body-popup-field">
+        Thêm triệu chứng
+        <div class="symptom-add-row">
+          <input id="managerSymptomInput" type="text" placeholder="Ví dụ: Đau nhói, tê bì, sưng đau...">
+          <button class="button button-secondary" id="addManagerSymptom" type="button">Thêm</button>
+        </div>
+      </label>
+
+      <div class="manager-symptom-editor" id="managerSymptomEditor"></div>
+
+      <div class="popup-actions">
+        <button class="button button-secondary" type="button" id="bodyPartCancel">Hủy</button>
+        <button class="button button-primary" type="button" id="bodyPartSave">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-backdrop" id="popupBackdrop">
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <h4 id="popupTitle">Xác nhận</h4>
+      <p id="popupText">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+      <div class="popup-actions">
+        <button class="button button-secondary" type="button" id="popupCancel">Hủy</button>
+        <button class="button button-primary" type="button" id="popupConfirm">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-backdrop" id="formBackdrop">
+    <div class="popup form-popup" role="dialog" aria-modal="true">
+      <h4 id="formTitle">Form</h4>
+      <div class="form-fields" id="formFields"></div>
+      <div class="popup-actions">
+        <button class="button button-secondary" type="button" id="formCancel">Hủy</button>
+        <button class="button button-primary" type="button" id="formSave">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const accountToggle = document.getElementById('accountToggle');
+    const accountDropdown = document.getElementById('accountDropdown');
+    const stepButtons = document.querySelectorAll('.step-card');
+    const screens = document.querySelectorAll('.screen-panel');
+
+    accountToggle.addEventListener('click', () => {
+      accountDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!accountToggle.contains(event.target) && !accountDropdown.contains(event.target)) {
+        accountDropdown.classList.remove('show');
+      }
+
+      const selectButton = event.target.closest('.popup-select-button');
+      const selectOption = event.target.closest('.popup-select-option');
+
+      if (selectButton) {
+        const select = selectButton.closest('.popup-select');
+        document.querySelectorAll('.popup-select.open').forEach(item => {
+          if (item !== select) item.classList.remove('open');
+        });
+        select.classList.toggle('open');
+        return;
+      }
+
+      if (selectOption) {
+        const select = selectOption.closest('.popup-select');
+        const input = select.querySelector('input[type="hidden"]');
+        const button = select.querySelector('.popup-select-button');
+        input.value = selectOption.dataset.value;
+        button.textContent = selectOption.dataset.label;
+        select.querySelectorAll('.popup-select-option').forEach(option => {
+          option.classList.toggle('active', option === selectOption);
+        });
+        select.classList.remove('open');
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+
+      if (!event.target.closest('.popup-select')) {
+        document.querySelectorAll('.popup-select.open').forEach(item => item.classList.remove('open'));
+      }
+    });
+
+    stepButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const step = button.dataset.step;
+        stepButtons.forEach(btn => btn.classList.toggle('active', btn === button));
+        screens.forEach(screen => screen.classList.toggle('active', screen.id === `screen-${step}`));
+      });
+    });
+
+    const popupBackdrop = document.getElementById('popupBackdrop');
+    const popupTitle = document.getElementById('popupTitle');
+    const popupText = document.getElementById('popupText');
+    const popupConfirm = document.getElementById('popupConfirm');
+    const popupCancel = document.getElementById('popupCancel');
+    const saveConfigBtn = document.getElementById('saveConfigBtn');
+    const formBackdrop = document.getElementById('formBackdrop');
+    const formTitle = document.getElementById('formTitle');
+    const formFields = document.getElementById('formFields');
+    const formSave = document.getElementById('formSave');
+    const formCancel = document.getElementById('formCancel');
+    const bodyPartBackdrop = document.getElementById('bodyPartBackdrop');
+    const managerBodyPartTitle = document.getElementById('managerBodyPartTitle');
+    const managerDurationRange = document.getElementById('managerDurationRange');
+    const managerDurationOutput = document.getElementById('managerDurationOutput');
+    const managerSeveritySelect = document.getElementById('managerSeveritySelect');
+    const managerSymptomInput = document.getElementById('managerSymptomInput');
+    const managerSymptomEditor = document.getElementById('managerSymptomEditor');
+    const managerConfiguredCount = document.getElementById('managerConfiguredCount');
+    const managerRegionChips = document.getElementById('managerRegionChips');
+    const managerBodyHoverCard = document.getElementById('managerBodyHoverCard');
+    const managerBodyModelTitle = document.getElementById('managerBodyModelTitle');
+    const managerAgeRange = document.getElementById('managerAgeRange');
+    const managerAgeOutput = document.getElementById('managerAgeOutput');
+    const managerGenderButtons = document.querySelectorAll('[data-manager-gender]');
+    const bodyConfigGrid = document.getElementById('bodyConfigGrid');
+    const addManagerSymptom = document.getElementById('addManagerSymptom');
+    const bodyPartCancel = document.getElementById('bodyPartCancel');
+    const bodyPartSave = document.getElementById('bodyPartSave');
+    const openFirstBodyPart = document.getElementById('openFirstBodyPart');
+    const addPackageBtn = document.getElementById('addPackageBtn');
+    const packageList = document.getElementById('packageList');
+    const togglePaywallBtn = document.getElementById('togglePaywallBtn');
+    const editRiskRulesBtn = document.getElementById('editRiskRulesBtn');
+    let popupAction = null;
+    let formContext = null;
+    let activeManagerBodyPart = null;
+    let draftManagerSymptoms = [];
+    let managerBodyGender = 'female';
+    let managerPatientAge = 30;
+    let paywallActive = false;
+    let riskRuleSettings = {
+      lowMax: 30,
+      highMin: 70,
+      lowOutcome: 'Theo dõi nhà',
+      mediumOutcome: 'Đặt lịch',
+      highOutcome: 'Nhập viện ngay'
+    };
+
+    function showPopup(title, message, action) {
+      popupTitle.textContent = title;
+      popupText.textContent = message;
+      popupAction = action;
+      popupBackdrop.classList.add('visible');
+    }
+
+    function closePopup() {
+      popupBackdrop.classList.remove('visible');
+      popupAction = null;
+    }
+
+    function showForm(kind, target = null, data = {}) {
+      formContext = { kind, target };
+      formBackdrop.classList.add('visible');
+      formTitle.textContent = target ? 'Chỉnh sửa gói' : 'Thêm gói mới';
+      renderFormFields(kind, data);
+    }
+
+    function closeForm() {
+      formBackdrop.classList.remove('visible');
+      formContext = null;
+      formFields.innerHTML = '';
+    }
+
+    function createPopupSelect(id, options, selectedValue) {
+      const selected = options.find(option => option.value === selectedValue) || options[0];
+      return `
+        <div class="popup-select" data-select-id="${id}">
+          <input id="${id}" type="hidden" value="${selected.value}" />
+          <button class="popup-select-button" type="button">${selected.label}</button>
+          <div class="popup-select-menu">
+            ${options.map(option => `
+              <button class="popup-select-option ${option.value === selected.value ? 'active' : ''}" type="button" data-value="${option.value}" data-label="${option.label}">${option.label}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFormFields(kind, data) {
+      if (kind === 'riskRules') {
+        formFields.innerHTML = `
+          <label>
+            Ngưỡng tối đa Low
+            <input id="riskLowMax" type="number" min="1" max="99" value="${riskRuleSettings.lowMax}" />
+          </label>
+          <label>
+            Ngưỡng bắt đầu High
+            <input id="riskHighMin" type="number" min="2" max="100" value="${riskRuleSettings.highMin}" />
+          </label>
+          <label>
+            Hành động Low
+            <input id="riskLowOutcome" type="text" value="${riskRuleSettings.lowOutcome}" />
+          </label>
+          <label>
+            Hành động Medium
+            <input id="riskMediumOutcome" type="text" value="${riskRuleSettings.mediumOutcome}" />
+          </label>
+          <label>
+            Hành động High
+            <input id="riskHighOutcome" type="text" value="${riskRuleSettings.highOutcome}" />
+          </label>
+        `;
+        return;
+      }
+
+      formFields.innerHTML = `
+          <label>
+            Tên gói
+            <input id="formPackageName" type="text" value="${data.name || ''}" />
+          </label>
+          <label>
+            Giá tiền
+            <input id="formPackagePrice" type="text" value="${data.price || ''}" />
+          </label>
+          <label>
+            Mô tả gói
+            <textarea id="formPackageDescription">${data.description || ''}</textarea>
+          </label>
+          <label>
+            Loại gói
+            ${createPopupSelect('formPackageType', [
+              { value: 'basic', label: 'Cơ bản' },
+              { value: 'premium', label: 'Premium' }
+            ], data.type || 'basic')}
+          </label>
+        `;
+    }
+
+    function showRiskRulesForm() {
+      formContext = { kind: 'riskRules' };
+      formBackdrop.classList.add('visible');
+      formTitle.textContent = 'Chỉnh quy tắc phân loại';
+      renderFormFields('riskRules', riskRuleSettings);
+    }
+
+    function renderRiskRuleSummary() {
+      const outcomes = document.querySelectorAll('#screen-3 .rule-outcome');
+      if (outcomes[0]) outcomes[0].textContent = riskRuleSettings.lowOutcome;
+      if (outcomes[1]) outcomes[1].textContent = riskRuleSettings.mediumOutcome;
+      if (outcomes[2]) outcomes[2].textContent = riskRuleSettings.highOutcome;
+
+      const summaryLines = document.querySelectorAll('#screen-3 .natural-paywall > div > div');
+      if (summaryLines[0]) summaryLines[0].textContent = `Điểm nguy cơ < ${riskRuleSettings.lowMax} → Low`;
+      if (summaryLines[1]) summaryLines[1].textContent = `${riskRuleSettings.lowMax} ≤ Điểm < ${riskRuleSettings.highMin} → Medium`;
+      if (summaryLines[2]) summaryLines[2].textContent = `Điểm ≥ ${riskRuleSettings.highMin} → High`;
+    }
+
+    function createQuestionElement(question, description, type) {
+      const item = document.createElement('li');
+      item.className = 'question-item';
+      item.setAttribute('draggable', 'true');
+      item.innerHTML = `
+        <div class="question-item-header">
+          <div>
+            <p class="question-item-title">${question}</p>
+            <span class="question-pill ${type === 'required' ? 'pill-required' : type === 'optional' ? 'pill-optional' : 'pill-system'}">${type === 'required' ? 'Bắt buộc' : type === 'optional' ? 'Tùy chọn' : 'Hệ thống'}</span>
+          </div>
+          <div class="question-actions">
+            <button type="button" data-action="edit">Chỉnh sửa</button>
+            <button type="button" data-action="delete">Xóa</button>
+          </div>
+        </div>
+        <p style="color: var(--muted);">${description}</p>
+      `;
+      return item;
+    }
+
+    const managerBodyParts = [
+      { id: 'head', label: 'Đầu', duration: 2, severity: 'medium', symptoms: ['Đau đầu', 'Chóng mặt'] },
+      { id: 'ears', label: 'Tai', duration: 1, severity: 'low', symptoms: ['Đau tai', 'Ù tai'] },
+      { id: 'eyes', label: 'Mắt', duration: 1, severity: 'low', symptoms: ['Đỏ mắt', 'Mờ mắt'] },
+      { id: 'nose', label: 'Mũi', duration: 2, severity: 'low', symptoms: ['Nghẹt mũi', 'Chảy nước mũi'] },
+      { id: 'mouth', label: 'Miệng', duration: 2, severity: 'low', symptoms: ['Đau răng', 'Loét miệng'] },
+      { id: 'throat', label: 'Cổ và họng', duration: 2, severity: 'medium', symptoms: ['Đau họng', 'Khó nuốt'] },
+      { id: 'chest', label: 'Ngực và hô hấp', duration: 1, severity: 'high', symptoms: ['Tức ngực', 'Khó thở'] },
+      { id: 'heart', label: 'Tim', duration: 1, severity: 'high', symptoms: ['Tim đập nhanh', 'Đau thắt ngực'] },
+      { id: 'abdomen', label: 'Bụng', duration: 3, severity: 'medium', symptoms: ['Đau bụng', 'Buồn nôn'] },
+      { id: 'upperArms', label: 'Cánh tay', duration: 4, severity: 'medium', symptoms: ['Tê bì', 'Sưng đau'] },
+      { id: 'elbows', label: 'Khuỷu tay', duration: 3, severity: 'low', symptoms: ['Đau khuỷu tay', 'Cứng khớp'] },
+      { id: 'forearms', label: 'Cẳng tay', duration: 4, severity: 'medium', symptoms: ['Đau cẳng tay', 'Yếu tay'] },
+      { id: 'hands', label: 'Bàn tay', duration: 3, severity: 'low', symptoms: ['Tê ngón tay', 'Khó cầm nắm'] },
+      { id: 'hips', label: 'Hông', duration: 4, severity: 'low', symptoms: ['Đau hông', 'Cứng khớp'] },
+      { id: 'thighs', label: 'Đùi', duration: 4, severity: 'medium', symptoms: ['Đau đùi', 'Căng cơ'] },
+      { id: 'knees', label: 'Đầu gối', duration: 4, severity: 'medium', symptoms: ['Đau đầu gối', 'Sưng khớp'] },
+      { id: 'legs', label: 'Cẳng chân', duration: 5, severity: 'medium', symptoms: ['Chuột rút', 'Sưng phù'] },
+      { id: 'feet', label: 'Bàn chân', duration: 5, severity: 'low', symptoms: ['Đau bàn chân', 'Sưng cổ chân'] },
+      { id: 'shoulders', label: 'Vai', duration: 4, severity: 'low', symptoms: ['Cứng vai', 'Đau khi giơ tay'] },
+      { id: 'back', label: 'Lưng', duration: 5, severity: 'medium', symptoms: ['Đau lưng', 'Cứng lưng'] },
+      { id: 'lowerBack', label: 'Thắt lưng', duration: 5, severity: 'medium', symptoms: ['Đau thắt lưng', 'Đau lan xuống chân'] }
+    ];
+
+    const severityLabels = {
+      low: 'Thấp',
+      medium: 'Trung bình',
+      high: 'Cao'
+    };
+
+    function getManagerDurationLabel(value) {
+      const days = Number(value);
+      return days === 1 ? '1 ngày' : `${days} ngày`;
+    }
+
+    function getManagerPart(partId) {
+      return managerBodyParts.find(part => part.id === partId);
+    }
+
+    function getManagerAgeProfile() {
+      if (managerPatientAge < 13) return 'Trẻ em';
+      if (managerPatientAge < 18) return 'Thiếu niên';
+      if (managerPatientAge > 64) return 'Người cao tuổi';
+      return 'Người lớn';
+    }
+
+    function updateManagerBodyMeta() {
+      const ageLabel = getManagerAgeProfile();
+      const genderLabel = managerBodyGender === 'female' ? 'Nữ' : 'Nam';
+      managerBodyModelTitle.textContent = `Mô hình cơ thể · ${ageLabel} · ${genderLabel}`;
+      managerAgeOutput.textContent = `${managerPatientAge} tuổi · ${ageLabel}`;
+      managerGenderButtons.forEach(button => {
+        button.classList.toggle('active', button.dataset.managerGender === managerBodyGender);
+      });
+      document.querySelectorAll('.body-view-label small').forEach(label => {
+        label.textContent = ageLabel;
+      });
+    }
+
+    function renderSymptomEditor() {
+      managerSymptomEditor.innerHTML = draftManagerSymptoms.length
+        ? draftManagerSymptoms.map(symptom => `
+          <span class="symptom-chip">
+            ${symptom}
+            <button type="button" data-remove-symptom="${symptom}" aria-label="Xóa ${symptom}">x</button>
+          </span>
+        `).join('')
+        : '<p style="margin:0; color: var(--muted);">Chưa có triệu chứng. Nhập triệu chứng mới rồi bấm Thêm.</p>';
+    }
+
+    function renderManagerBodyConfig() {
+      const configuredCount = managerBodyParts.filter(part => part.symptoms.length).length;
+      document.querySelectorAll('[data-manager-part]').forEach(zone => {
+        const part = getManagerPart(zone.dataset.managerPart);
+        zone.classList.toggle('configured', Boolean(part?.symptoms.length));
+        zone.classList.toggle('is-active', activeManagerBodyPart === zone.dataset.managerPart);
+      });
+
+      managerConfiguredCount.textContent = `${configuredCount} vùng đã cấu hình`;
+      managerRegionChips.innerHTML = managerBodyParts.map(part => `
+        <button class="body-region-chip ${part.symptoms.length ? 'active' : ''}" type="button" data-open-body-part="${part.id}">
+          ${part.label}
+        </button>
+      `).join('');
+
+      bodyConfigGrid.innerHTML = managerBodyParts.map(part => `
+        <article class="body-config-card">
+          <header>
+            <strong>${part.label}</strong>
+            <span class="severity-pill ${part.severity}">${severityLabels[part.severity]}</span>
+          </header>
+          <p><b>Thời gian:</b> ${getManagerDurationLabel(part.duration)}</p>
+          <p><b>Triệu chứng:</b> ${part.symptoms.join(', ')}</p>
+          <button class="button button-secondary" type="button" data-open-body-part="${part.id}">Chỉnh cấu hình</button>
+        </article>
+      `).join('');
+    }
+
+    function openBodyPartEditor(partId) {
+      const part = getManagerPart(partId);
+      if (!part) return;
+      activeManagerBodyPart = part.id;
+      draftManagerSymptoms = [...part.symptoms];
+      managerBodyPartTitle.textContent = `Cấu hình ${part.label}`;
+      managerDurationRange.value = part.duration;
+      managerDurationOutput.textContent = getManagerDurationLabel(part.duration);
+      managerSeveritySelect.value = part.severity;
+      managerSymptomInput.value = '';
+      renderSymptomEditor();
+      renderManagerBodyConfig();
+      bodyPartBackdrop.classList.add('visible');
+    }
+
+    function updateManagerHover(partId) {
+      const part = getManagerPart(partId);
+      if (!part || !managerBodyHoverCard) return;
+      managerBodyHoverCard.innerHTML = `
+        <strong>${part.label}</strong>
+        <p>${part.symptoms.length ? `${part.symptoms.join(', ')} · ${getManagerDurationLabel(part.duration)} · Ưu tiên ${severityLabels[part.severity]}` : 'Chưa có triệu chứng. Bấm để thêm cấu hình cho vùng này.'}</p>
+      `;
+    }
+
+    function resetManagerHover() {
+      if (!managerBodyHoverCard) return;
+      managerBodyHoverCard.innerHTML = `
+        <strong>Hướng dẫn</strong>
+        <p>Di chuột vào một bộ phận để xem cấu hình. Vùng đã có triệu chứng sẽ sáng lên.</p>
+      `;
+    }
+
+    function closeBodyPartEditor() {
+      bodyPartBackdrop.classList.remove('visible');
+      activeManagerBodyPart = null;
+      draftManagerSymptoms = [];
+      renderManagerBodyConfig();
+    }
+
+    function addDraftSymptom() {
+      const symptom = managerSymptomInput.value.trim();
+      if (!symptom || draftManagerSymptoms.includes(symptom)) return;
+      draftManagerSymptoms.push(symptom);
+      managerSymptomInput.value = '';
+      renderSymptomEditor();
+    }
+
+    function createPackageCard(id, name, price, description, type) {
+      const card = document.createElement('div');
+      card.className = 'package-card';
+      card.dataset.packageId = id;
+      card.dataset.packageType = type;
+      if (type === 'premium') {
+        card.style.background = 'rgba(59,130,246,0.08)';
+        card.style.borderColor = 'rgba(59,130,246,0.16)';
+      }
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+          <div>
+            <h4>${name}</h4>
+            <span class="package-badge ${type === 'premium' ? 'badge-paid' : 'badge-free'}">${type === 'premium' ? 'Premium' : 'Miễn phí'}</span>
+          </div>
+          <div class="package-meta">
+            <span>${type === 'premium' ? 'Premium' : 'Cơ bản'}</span>
+            <span>${price || '0đ'}</span>
+          </div>
+        </div>
+        <p class="package-description">${description}</p>
+        <div class="package-actions">
+          <button type="button" data-action="edit" data-id="${id}">Chỉnh sửa</button>
+          <button type="button" data-action="delete" data-id="${id}">Xóa</button>
+        </div>
+      `;
+      return card;
+    }
+
+    function getPackageData(card) {
+      return {
+        id: card.dataset.packageId,
+        name: card.querySelector('h4')?.textContent || '',
+        price: card.querySelector('.package-meta span:last-child')?.textContent || '',
+        description: card.querySelector('.package-description')?.textContent || '',
+        type: card.dataset.packageType || 'basic'
+      };
+    }
+
+    popupCancel.addEventListener('click', closePopup);
+    popupBackdrop.addEventListener('click', (event) => {
+      if (event.target === popupBackdrop) {
+        closePopup();
+      }
+    });
+
+    popupConfirm.addEventListener('click', () => {
+      if (popupAction) popupAction();
+      closePopup();
+    });
+
+    formCancel.addEventListener('click', closeForm);
+    formBackdrop.addEventListener('click', (event) => {
+      if (event.target === formBackdrop) {
+        closeForm();
+      }
+    });
+
+    saveConfigBtn.addEventListener('click', () => {
+      showPopup('Lưu cấu hình', 'Bạn có chắc chắn muốn lưu cấu hình hiện tại?', () => {
+        console.log('Cấu hình đã được lưu.');
+      });
+    });
+
+    formSave.addEventListener('click', () => {
+      if (!formContext) return;
+      if (formContext.kind === 'question') {
+        closeForm();
+        return;
+      } else if (formContext.kind === 'riskRules') {
+        const lowMax = Number(document.getElementById('riskLowMax').value);
+        const highMin = Number(document.getElementById('riskHighMin').value);
+        if (!lowMax || !highMin || lowMax >= highMin) {
+          alert('Ngưỡng Low phải nhỏ hơn ngưỡng High.');
+          return;
+        }
+        riskRuleSettings = {
+          lowMax,
+          highMin,
+          lowOutcome: document.getElementById('riskLowOutcome').value.trim() || 'Theo dõi nhà',
+          mediumOutcome: document.getElementById('riskMediumOutcome').value.trim() || 'Đặt lịch',
+          highOutcome: document.getElementById('riskHighOutcome').value.trim() || 'Nhập viện ngay'
+        };
+        renderRiskRuleSummary();
+        closeForm();
+        showPopup('Đã lưu quy tắc', 'Quy tắc phân loại nguy cơ đã được cập nhật trên màn hình.', null);
+        return;
+      } else {
+        const name = document.getElementById('formPackageName').value.trim();
+        const price = document.getElementById('formPackagePrice').value.trim();
+        const description = document.getElementById('formPackageDescription').value.trim();
+        const type = document.getElementById('formPackageType').value;
+        if (!name) return;
+        if (formContext.target) {
+          const card = formContext.target;
+          card.dataset.packageType = type;
+          card.querySelector('h4').textContent = name;
+          card.querySelector('.package-description').textContent = description;
+          card.querySelector('.package-meta span:first-child').textContent = type === 'premium' ? 'Premium' : 'Cơ bản';
+          card.querySelector('.package-meta span:last-child').textContent = price || '0đ';
+          const badge = card.querySelector('.package-badge');
+          badge.textContent = type === 'premium' ? 'Premium' : 'Miễn phí';
+          badge.className = `package-badge ${type === 'premium' ? 'badge-paid' : 'badge-free'}`;
+          if (type === 'premium') {
+            card.style.background = 'rgba(59,130,246,0.08)';
+            card.style.borderColor = 'rgba(59,130,246,0.16)';
+          } else {
+            card.style.background = '';
+            card.style.borderColor = '';
+          }
+        } else {
+          const id = `package-${Date.now()}`;
+          const newCard = createPackageCard(id, name, price, description, type);
+          packageList.appendChild(newCard);
+        }
+      }
+      closeForm();
+    });
+
+    document.querySelectorAll('[data-manager-part]').forEach(zone => {
+      zone.setAttribute('tabindex', '0');
+      zone.setAttribute('role', 'button');
+      zone.addEventListener('click', () => openBodyPartEditor(zone.dataset.managerPart));
+      zone.addEventListener('mouseenter', () => updateManagerHover(zone.dataset.managerPart));
+      zone.addEventListener('focus', () => updateManagerHover(zone.dataset.managerPart));
+      zone.addEventListener('mouseleave', resetManagerHover);
+      zone.addEventListener('blur', resetManagerHover);
+      zone.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openBodyPartEditor(zone.dataset.managerPart);
+        }
+      });
+    });
+
+    managerRegionChips.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-open-body-part]');
+      if (button) openBodyPartEditor(button.dataset.openBodyPart);
+    });
+
+    managerGenderButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        managerBodyGender = button.dataset.managerGender;
+        updateManagerBodyMeta();
+      });
+    });
+
+    managerAgeRange.addEventListener('input', () => {
+      managerPatientAge = Number(managerAgeRange.value);
+      updateManagerBodyMeta();
+    });
+
+    bodyConfigGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-open-body-part]');
+      if (button) openBodyPartEditor(button.dataset.openBodyPart);
+    });
+
+    openFirstBodyPart.addEventListener('click', () => {
+      openBodyPartEditor(managerBodyParts[0].id);
+    });
+
+    managerDurationRange.addEventListener('input', () => {
+      managerDurationOutput.textContent = getManagerDurationLabel(managerDurationRange.value);
+    });
+
+    addManagerSymptom.addEventListener('click', addDraftSymptom);
+    managerSymptomInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addDraftSymptom();
+      }
+    });
+
+    managerSymptomEditor.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-remove-symptom]');
+      if (!button) return;
+      draftManagerSymptoms = draftManagerSymptoms.filter(symptom => symptom !== button.dataset.removeSymptom);
+      renderSymptomEditor();
+    });
+
+    bodyPartCancel.addEventListener('click', closeBodyPartEditor);
+    bodyPartBackdrop.addEventListener('click', (event) => {
+      if (event.target === bodyPartBackdrop) closeBodyPartEditor();
+    });
+
+    bodyPartSave.addEventListener('click', () => {
+      const part = getManagerPart(activeManagerBodyPart);
+      if (!part) return;
+      part.duration = Number(managerDurationRange.value);
+      part.severity = managerSeveritySelect.value;
+      part.symptoms = [...draftManagerSymptoms];
+      closeBodyPartEditor();
+      showPopup('Đã lưu cấu hình', `Cấu hình triệu chứng cho ${part.label} đã được cập nhật.`, null);
+    });
+
+    updateManagerBodyMeta();
+    renderManagerBodyConfig();
+
+    packageList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      const packageId = button.dataset.id;
+      const card = packageList.querySelector(`[data-package-id="${packageId}"]`);
+      if (!card) return;
+
+      if (action === 'edit') {
+        const data = getPackageData(card);
+        showForm('package', card, data);
+      }
+
+      if (action === 'delete') {
+        showPopup('Xóa gói', 'Bạn có chắc chắn muốn xóa gói này?', () => {
+          card.remove();
+        });
+      }
+    });
+
+    addPackageBtn.addEventListener('click', () => {
+      showForm('package', null, { name: '', price: '', description: '', type: 'basic' });
+    });
+
+    editRiskRulesBtn.addEventListener('click', showRiskRulesForm);
+
+    togglePaywallBtn.addEventListener('click', () => {
+      if (!paywallActive) {
+        showPopup('Kích hoạt paywall', 'Bật paywall sẽ hiển thị gợi ý nâng cấp cho người dùng. Tiếp tục?', () => {
+          paywallActive = true;
+          togglePaywallBtn.textContent = 'Tắt paywall';
+        });
+      } else {
+        showPopup('Tắt paywall', 'Tắt paywall sẽ loại bỏ gợi ý nâng cấp từ màn hình này.', () => {
+          paywallActive = false;
+          togglePaywallBtn.textContent = 'Kích hoạt paywall';
+        });
+      }
+    });
+    logoutButton.addEventListener('click', () => {
+      window.location.href = '../index.html';
+    });
+  </script>
+  <script src="account-sync.js"></script>
+  <script src="../shared-toast.js"></script>
+</body>
+</html>

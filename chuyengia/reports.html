@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UX Analytics - Chuyên gia UI/UX</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../shared-theme.css">
+</head>
+<body>
+  <div class="page">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Docah logo">
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-link" href="dashboard.html"><span class="icon">🏠</span><span>Trang chủ</span></a>
+        <a class="nav-link" href="cases.html"><span class="icon">📋</span><span>Phản hồi</span></a>
+        <a class="nav-link" href="responses.html"><span class="icon">💬</span><span>Đề xuất</span></a>
+        <a class="nav-link active" href="reports.html"><span class="icon">📊</span><span>UX Analytics</span></a>
+        <a class="nav-link" href="profile.html"><span class="icon">👤</span><span>Hồ sơ cá nhân</span></a>
+      </nav>
+    </aside>
+
+    <main class="content reports-content">
+      <div class="topbar">
+        <div class="topbar-title">
+          <h2>UX Analytics</h2>
+          <p>Theo dõi điểm hài lòng, tỷ lệ chuyển tiếp sang tư vấn chuyên sâu, tỷ lệ rời giữa chừng và hiệu suất luồng hội thoại.</p>
+        </div>
+        <div class="account-menu">
+          <button class="account-button" id="accountToggle" type="button">
+            <div class="dot">A</div>
+            <div>
+              <div style="font-weight:700;">Nguyễn Văn A</div>
+              <div style="font-size:0.9rem; color: var(--muted);">Chuyên gia UI/UX</div>
+            </div>
+          </button>
+          <div class="dropdown" id="accountDropdown">
+            <div class="dropdown-illustration">
+              <img src="logo.png" alt="Illustration" />
+              <div><strong>Tài khoản </strong><span>Quản lý phiên đăng nhập</span></div>
+            </div>
+            <button class="dropdown-item" type="button" id="logoutButton">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card report-toolbar">
+        <h3>Dashboard UX</h3>
+        <select id="timeRange">
+          <option value="week" selected>Tuần này</option>
+          <option value="month">Tháng này</option>
+        </select>
+        <button id="toggleAnalyticsDetails" class="secondary compact-button" type="button" aria-expanded="false" aria-controls="analyticsDetails">Chi tiết</button>
+        <button id="exportPdf" class="export-pdf-button" type="button">Xuất PDF</button>
+      </section>
+      <div class="stats">
+        <div class="stat">
+          <div><p>Tổng phản hồi</p><strong id="statTotal">24</strong></div>
+          <span class="stat-icon">📊</span>
+        </div>
+        <div class="stat">
+          <div><p>Điểm hài lòng</p><strong id="statSatisfaction">4.2 / 5</strong></div>
+          <span class="stat-icon">⭐</span>
+        </div>
+        <div class="stat">
+          <div><p>Thời gian thao tác người dùng</p><strong id="statDuration">3m 20s</strong></div>
+          <span class="stat-icon">⏱</span>
+        </div>
+      </div>
+
+      <section id="analyticsChart" class="card analytics-chart-card">
+        <h3>Số phản hồi theo thời gian</h3>
+        <div id="barChart" class="bar-chart">
+          <!-- Bars will be rendered by JS -->
+        </div>
+      </section>
+
+      <section id="analyticsDetails" class="card analytics-details hidden">
+        <div class="card-head">
+          <h3>Thống kê chi tiết</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vấn đề trải nghiệm</th>
+                <th>Số phản hồi</th>
+                <th>Đã giải quyết</th>
+                <th>Mở</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody">
+              <!-- Rows will be rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="../shared-toast.js"></script>
+</body>
+</html>
